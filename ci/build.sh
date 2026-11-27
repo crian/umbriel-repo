@@ -24,7 +24,7 @@ log() {
 
 [[ $EUID -ne 0 ]] || die "run as a normal user"
 
-for cmd in makepkg repo-add git sudo fakeroot gcc make arch-meson; do
+for cmd in makepkg repo-add git sudo fakeroot gcc make; do
   command -v "$cmd" >/dev/null 2>&1 || die "missing command: $cmd"
 done
 

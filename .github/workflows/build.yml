@@ -41,7 +41,7 @@ jobs:
               pacman-key --populate archlinux
               pacman -Sy --needed --noconfirm archlinux-keyring
               pacman -Su --needed --noconfirm
-              pacman -S --needed --noconfirm base-devel devtools git sudo
+              pacman -S --needed --noconfirm base-devel git sudo
 
               useradd -m builder
               echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
