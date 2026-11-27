@@ -58,7 +58,10 @@ for i in "${!PACKAGES[@]}"; do
   )
   ((${#files[@]} > 0)) || die "no package file found for $pkg"
 
-  BUILT+=("${files[@]}")
+  for f in "${files[@]}"; do
+    cp -- "$f" "$REPO_DIR/"
+    BUILT+=("$REPO_DIR/$(basename "$f")")
+  done
 
   if ((i < ${#PACKAGES[@]} - 1)); then
     log "Installing ${files[*]##*/} for the next build"
