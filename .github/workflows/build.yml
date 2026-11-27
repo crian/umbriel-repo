@@ -1,0 +1,68 @@
+name: Build package repository
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build packages in Arch Linux container
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          docker run --rm \
+            --volume "$PWD:/work" \
+            --workdir /work \
+            --env GITHUB_REPOSITORY \
+            --env GITHUB_REPOSITORY_OWNER \
+            archlinux:base-devel \
+            bash -euo pipefail -c '
+              pacman-key --init
+              pacman-key --populate archlinux
+              pacman -Sy --needed --noconfirm archlinux-keyring
+              pacman -Su --needed --noconfirm
+              pacman -S --needed --noconfirm base-devel devtools git sudo
+
+              useradd -m builder
+              echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+              chown -R builder /work
+
+              su builder -c ./ci/build.sh
+              chmod -R a+rX /work/repo
+            '
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
