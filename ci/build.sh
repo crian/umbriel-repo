@@ -7,6 +7,9 @@ REPO_DIR="$ROOT/repo/x86_64"
 AUR_URL="https://aur.archlinux.org"
 DB_NAME="umbriel"
 
+export CCACHE_DIR="${CCACHE_DIR:-$ROOT/.ccache}"
+export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-2G}"
+
 # Build order: umbriel-git depends on the portal.
 PACKAGES=(
   xdg-desktop-portal-umbriel-git
